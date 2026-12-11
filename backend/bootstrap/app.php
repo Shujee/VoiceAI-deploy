@@ -21,6 +21,12 @@ return Application::configure(basePath: dirname(__DIR__))
         // instead of requiring a bearer token.
         $middleware->statefulApi();
 
+        // On servers the API sits behind the Caddy HTTPS proxy (docker-
+        // compose `proxy` service), so trust its X-Forwarded-* headers to
+        // know the request was https. Port 8000 is firewalled to admin
+        // IPs only, so nobody else can reach Laravel directly.
+        $middleware->trustProxies(at: '*');
+
         $middleware->alias([
             'runtime.key' => \App\Http\Middleware\VerifyRuntimeApiKey::class,
         ]);

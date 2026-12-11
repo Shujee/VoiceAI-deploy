@@ -168,11 +168,41 @@ services:
     container_name: voiceai-frontend
     restart: unless-stopped
     working_dir: /app
+    environment:
+      # Set on servers behind the `proxy` (HTTPS) service; empty locally.
+      # vite.config.ts uses it to accept that Host header and to point
+      # hot-reload at port 443.
+      APP_DOMAIN: ${APP_DOMAIN:-}
     ports:
       - "${FRONTEND_PORT}:3041"
     volumes:
       - ./frontend:/app
       - frontend-node-modules:/app/node_modules
+    networks:
+      - voice-ai
+
+  # HTTPS front door (Caddy + automatic Let's Encrypt). Production only:
+  # runs when COMPOSE_PROFILES=https and APP_DOMAIN are set in the top-level
+  # .env. See infra/caddy/Caddyfile.
+  proxy:
+    image: caddy:2
+    container_name: voiceai-proxy
+    restart: unless-stopped
+    profiles: ["https"]
+    environment:
+      APP_DOMAIN: ${APP_DOMAIN:-}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "7443:7443"
+    volumes:
+      - ./infra/caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    depends_on:
+      - frontend
+      - backend
+      - livekit
     networks:
       - voice-ai
 
@@ -214,6 +244,8 @@ volumes:
   backend-vendor:
   frontend-node-modules:
   runtime-node-modules:
+  caddy-data:
+  caddy-config:
 
 networks:
   voice-ai:

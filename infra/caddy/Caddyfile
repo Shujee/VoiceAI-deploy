@@ -1,0 +1,40 @@
+# HTTPS front door for the dashboard, API and LiveKit (production only).
+#
+# Started only when the `https` compose profile is enabled
+# (COMPOSE_PROFILES=https in the top-level .env) - local dev doesn't run it.
+# APP_DOMAIN (top-level .env) must have a DNS A record pointing at this
+# server. Caddy gets and renews a free Let's Encrypt certificate for it by
+# itself; that needs TCP 80 reachable from anywhere (HTTP-01 challenge).
+#
+# Why HTTPS at all: browsers only allow the microphone on secure pages
+# (HTTPS or localhost), so the dashboard's browser Test Call fails on plain
+# http://<IP>:3041 (see known-issues-and-gotchas.md).
+#
+#   https://APP_DOMAIN          -> frontend (Vite, :3041)
+#   https://APP_DOMAIN/api/*    -> backend (Laravel, :80)
+#   wss://APP_DOMAIN:7443       -> LiveKit signalling (:7880)
+#
+# LiveKit gets its own port rather than a path because the LiveKit client
+# appends its own /rtc path to the URL it's given. Media (UDP 7882 / TCP
+# 7881) doesn't go through Caddy - it's already encrypted (DTLS-SRTP).
+
+{$APP_DOMAIN} {
+	encode gzip
+
+	handle /api/* {
+		reverse_proxy backend:80
+	}
+	handle /sanctum/* {
+		reverse_proxy backend:80
+	}
+	handle /up {
+		reverse_proxy backend:80
+	}
+	handle {
+		reverse_proxy frontend:3041
+	}
+}
+
+{$APP_DOMAIN}:7443 {
+	reverse_proxy livekit:7880
+}

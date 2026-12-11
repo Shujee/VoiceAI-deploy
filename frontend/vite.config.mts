@@ -55,5 +55,15 @@ export default defineConfig({
   },
   server: {
     port: 3041,
+    // Behind the HTTPS proxy (docker-compose `proxy` service) the browser
+    // reaches Vite as https://APP_DOMAIN; Vite rejects unknown Host headers
+    // and would point hot-reload at :3041, so allow that host and use 443.
+    // APP_DOMAIN is empty locally, which keeps the defaults.
+    ...(process.env.APP_DOMAIN
+      ? {
+          allowedHosts: [process.env.APP_DOMAIN],
+          hmr: { clientPort: 443 },
+        }
+      : {}),
   },
 })
