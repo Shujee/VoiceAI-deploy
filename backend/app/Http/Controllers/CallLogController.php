@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Jobs\PushCallLogToAnswerPoint;
+use App\Jobs\SendCallNotification;
 use App\Models\Business;
 use App\Models\CallLog;
 use Illuminate\Http\Request;
@@ -69,6 +70,9 @@ class CallLogController extends Controller
         // a slow or unreachable AnswerPoint can never affect this
         // response to ai-runtime.
         PushCallLogToAnswerPoint::dispatch($callLog->id);
+
+        // Emails the business, if it has a notification_email set.
+        SendCallNotification::dispatch($callLog->id);
 
         return response()->json($callLog, 201);
     }

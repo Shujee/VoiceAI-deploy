@@ -53,6 +53,10 @@
           label="Receptionist instructions" persistent-hint
           hint="Standard: detailed scenario-by-scenario rules. Compact: short principles only (trial)." class="mb-4" />
 
+        <v-text-field v-model="form.notification_email" label="Notification email" placeholder="name@example.com"
+          hint="Call details are emailed here after each call. Separate several addresses with commas. Leave blank for no emails."
+          persistent-hint class="mb-4" />
+
         <v-textarea v-model="form.services" label="Services" rows="2" auto-grow />
 
         <v-textarea v-model="form.hours" label="Hours" rows="2" auto-grow />
@@ -225,6 +229,7 @@ const promptStyleItems = [
 const form = reactive({
   name: '',
   slug: '',
+  notification_email: '',
   voice_id: null as string | null,
   prompt_style: 'standard',
   answerpoint_push_enabled: false,
@@ -293,6 +298,7 @@ async function loadBusiness() {
 
   form.name = business.name
   form.slug = business.slug
+  form.notification_email = business.notification_email ?? ''
   form.voice_id = CARTESIA_VOICE_ID_PATTERN.test(business.voice_id ?? '') ? business.voice_id : null
   form.answerpoint_push_enabled = business.answerpoint_push_enabled ?? false
   form.prompt_style = business.prompt_style ?? 'standard'
@@ -312,6 +318,7 @@ async function handleSave() {
   const payload = {
     name: form.name,
     slug: form.slug,
+    notification_email: form.notification_email || null,
     voice_id: form.voice_id,
     prompt_style: form.prompt_style,
     answerpoint_push_enabled: form.answerpoint_push_enabled,

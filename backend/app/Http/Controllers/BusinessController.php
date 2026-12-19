@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Business;
 use App\Models\PhoneNumber;
+use App\Support\EmailList;
 use App\Support\PhoneNumbers;
 use Illuminate\Http\Request;
 
@@ -102,6 +103,7 @@ class BusinessController extends Controller
         $data = $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'slug' => ['required', 'string', 'max:255', 'unique:businesses,slug'],
+            'notification_email' => ['nullable', 'string', 'max:1000', EmailList::rule()],
             'voice_id' => ['nullable', 'string'],
             'prompt_style' => ['sometimes', 'in:standard,compact'],
             'answerpoint_push_enabled' => ['sometimes', 'boolean'],
@@ -121,6 +123,7 @@ class BusinessController extends Controller
         $data = $request->validate([
             'name' => ['sometimes', 'string', 'max:255'],
             'slug' => ['sometimes', 'string', 'max:255', 'unique:businesses,slug,' . $business->id],
+            'notification_email' => ['nullable', 'string', 'max:1000', EmailList::rule()],
             'voice_id' => ['nullable', 'string'],
             'prompt_style' => ['sometimes', 'in:standard,compact'],
             // Per-business AnswerPoint push opt-in (2026-09-24) - see

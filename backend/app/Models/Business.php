@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
-#[Fillable(['name', 'slug', 'voice_id', 'prompt_style', 'answerpoint_client_id', 'answerpoint_push_enabled', 'status', 'services', 'hours', 'pricing', 'policies', 'faq', 'products'])]
+#[Fillable(['name', 'slug', 'notification_email', 'voice_id', 'prompt_style', 'answerpoint_client_id', 'answerpoint_push_enabled', 'status', 'services', 'hours', 'pricing', 'policies', 'faq', 'products'])]
 class Business extends Model
 {
     protected function casts(): array

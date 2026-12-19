@@ -158,6 +158,40 @@ services:
     networks:
       - voice-ai
 
+  # Runs the backend's background jobs (call notification emails, AnswerPoint
+  # push). Holds the code in memory, so restart it after backend changes; it
+  # also restarts itself hourly (--max-time) as a safety net.
+  queue:
+    build:
+      context: .
+      dockerfile: infra/docker/backend.Dockerfile
+      args:
+        UID: ${UID:-1000}
+        GID: ${GID:-1000}
+    env_file:
+      - ./backend/.env
+    environment:
+      # Log to `docker compose logs queue`, and compile mail views somewhere
+      # this user can always write.
+      LOG_CHANNEL: stderr
+      VIEW_COMPILED_PATH: /tmp/views
+    container_name: voiceai-queue
+    restart: unless-stopped
+    working_dir: /var/www/html
+    user: www-data
+    command: ["php", "artisan", "queue:work", "--sleep=3", "--timeout=60", "--max-time=3600"]
+    # The base image stops with SIGWINCH (Apache); the worker wants SIGTERM
+    # so it can finish the job in hand.
+    stop_signal: SIGTERM
+    volumes:
+      - ./backend:/var/www/html
+      - backend-vendor:/var/www/html/vendor
+    depends_on:
+      - postgres
+      - redis
+    networks:
+      - voice-ai
+
   frontend:
     build:
       context: .
